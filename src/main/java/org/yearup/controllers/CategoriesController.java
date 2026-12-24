@@ -1,8 +1,12 @@
 package org.yearup.controllers;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.Category;
 import org.yearup.models.Product;
 import org.yearup.service.CategoryService;
@@ -37,15 +41,21 @@ public class CategoriesController
     }
 
     // add the appropriate annotation for a get action
+    @GetMapping("/{id}")
     public Category getById(@PathVariable int id)
     {
         // get the category by id
-        return null;
+        Category categoryById = categoryService.getById(id);
+
+        if (categoryById == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + id);
+        }
+
+        return categoryById;
     }
 
-    // the url to return all products in category 1 would look like this
-    // https://localhost:8080/categories/1/products
-    @GetMapping("{categoryId}/products")
+    // the url to return all products in category 1 would look like this - https://localhost:8080/categories/1/products
+    @GetMapping("/{categoryId}/products")
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
         // get a list of product by categoryId
@@ -53,14 +63,27 @@ public class CategoriesController
     }
 
     // add annotation to call this method for a POST action
+    @PostMapping()
     // add annotation to ensure that only an ADMIN can call this function
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Category> addCategory(@RequestBody Category category)
     {
         // insert the category and return it with status 201 Created
-        return null;
+        if (category.getCategoryId() != 0){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        boolean categoryExist = this.categoryService.existByCategory(category.getName());
+        if (categoryExist){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That category already exists.");
+        }
+
+        Category addCategory = this.categoryService.create(category);
+        return ResponseEntity.status(HttpStatus.CREATED).body(addCategory);
     }
 
     // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
+    @PutMapping("/{categoryId}")
     // add annotation to ensure that only an ADMIN can call this function
     public Category updateCategory(@PathVariable int id, @RequestBody Category category)
     {
