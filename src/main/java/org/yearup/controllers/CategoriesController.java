@@ -1,5 +1,6 @@
 package org.yearup.controllers;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,9 @@ import java.util.List;
 // add the annotations to make this a REST controller
 @RestController
 // add the annotation to make this controller the endpoint for the following url - http://localhost:8080/categories
-@RequestMapping("/categories")
+@RequestMapping("categories")
 // add annotation to allow cross site origin requests
-@CrossOrigin(origins = "*")
+@CrossOrigin
 public class CategoriesController
 {
     private final CategoryService categoryService;
@@ -36,7 +37,7 @@ public class CategoriesController
     public List<Category> getAll()
     {
         // find and return all categories
-        return categoryService.getAllCategories();
+        return this.categoryService.getAllCategories();
     }
 
     // add the appropriate annotation for a get action
@@ -44,7 +45,7 @@ public class CategoriesController
     public Category getById(@PathVariable int id)
     {
         // get the category by id
-        Category categoryById = categoryService.getById(id);
+        Category categoryById = this.categoryService.getById(id);
 
         if (categoryById == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + id);
@@ -68,15 +69,6 @@ public class CategoriesController
     public ResponseEntity<Category> addCategory(@RequestBody Category category)
     {
         // insert the category and return it with status 201 Created
-        if (category.getCategoryId() != 0){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-
-        boolean categoryExist = this.categoryService.existByCategory(category.getName());
-        if (categoryExist){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That category already exists.");
-        }
-
         Category addCategory = this.categoryService.create(category);
         return ResponseEntity.status(HttpStatus.CREATED).body(addCategory);
     }
@@ -84,18 +76,40 @@ public class CategoriesController
     // add annotation to call this method for a PUT (update) action - the url path must include the categoryId
     @PutMapping("/{categoryId}")
     // add annotation to ensure that only an ADMIN can call this function
-    public Category updateCategory(@PathVariable int id, @RequestBody Category category)
+    @PreAuthorize("hasRole('ADMIN')")
+    public Category updateCategory(@PathVariable("categoryId") int id, @RequestBody Category category)
     {
         // update the category by id and return the updated category (200 OK)
-        return null;
+        getById(id);
+
+        if (category.getName() == null || category.getDescription() == null){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
+        Category savedCategory;
+        try {
+            savedCategory = this.categoryService.update(id, category);
+        } catch (EntityNotFoundException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        return savedCategory;
     }
 
 
     // add annotation to call this method for a DELETE action - the url path must include the categoryId
+    @DeleteMapping("/{categoryId}")
     // add annotation to ensure that only an ADMIN can call this function
-    public ResponseEntity<Void> deleteCategory(@PathVariable int id)
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteCategory(@PathVariable("categoryId") int id)
     {
         // delete the category by id and return status 204 No Content
-        return null;
+        try {
+            this.categoryService.delete(id);
+        } catch (EntityNotFoundException e){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }
