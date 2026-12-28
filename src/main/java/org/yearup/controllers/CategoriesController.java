@@ -1,6 +1,5 @@
 package org.yearup.controllers;
 
-import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +21,8 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class CategoriesController
 {
-    private CategoryService categoryService;
-    private ProductService productService;
+    private final CategoryService categoryService;
+    private final ProductService productService;
 
     // create an Autowired constructor to inject the categoryService and productService
     @Autowired
@@ -58,8 +57,8 @@ public class CategoriesController
     @GetMapping("/{categoryId}/products")
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
-        // get a list of product by categoryId
-        return null;
+        getById(categoryId);
+        return this.productService.listByCategoryId(categoryId);
     }
 
     // add annotation to call this method for a POST action
