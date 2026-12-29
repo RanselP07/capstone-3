@@ -33,15 +33,15 @@ public class ShoppingCartService
         Map<Integer, ShoppingCartItem> cart = new HashMap<>();
 
         for (CartItem row : cartItems) {
-            int cartItemId = row.getCartItemId();
+            int productId = row.getProductId();
 
-            Product product = this.productService.getById(cartItemId);
+            Product product = this.productService.getById(productId);
 
             ShoppingCartItem item = new ShoppingCartItem();
             item.setProduct(product);
             item.setQuantity(row.getQuantity());
 
-            cart.put(cartItemId, item);
+            cart.put(productId, item);
             shoppingCart.setItems(cart);
         }
 
@@ -51,16 +51,23 @@ public class ShoppingCartService
     // add additional methods here
 
     public ShoppingCart create(int userId, int productId){
+        CartItem exist = this.shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
-        ShoppingCart shoppingCart = getByUserId(userId);
-        Product product = this.productService.getById(productId);
+        if (exist == null) {
+            CartItem item = new CartItem();
+            item.setUserId(userId);
+            item.setProductId(productId);
+            item.setQuantity(1);
 
-        ShoppingCartItem item = new ShoppingCartItem();
-        item.setProduct(product);
-        item.setQuantity(1);
+            this.shoppingCartRepository.save(item);
+        }
 
-        shoppingCart.add(item);
-        return shoppingCart;
+        if (exist != null){
+            exist.setQuantity(exist.getQuantity() + 1);
+            this.shoppingCartRepository.save(exist);
+        }
+
+        return getByUserId(userId);
     }
 
     public ShoppingCart update(int userId, int productId, int quantity){
