@@ -64,8 +64,4 @@ public class CategoryService
 
         this.categoryRepository.deleteById(categoryId);
     }
-
-    public boolean existByCategory(String name) {
-        return this.categoryRepository.existsByName(name);
-    }
 }

@@ -1,5 +1,6 @@
 package org.yearup.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.yearup.models.CartItem;
 import org.yearup.models.Product;
@@ -41,14 +42,16 @@ public class ShoppingCartService
             item.setQuantity(row.getQuantity());
 
             cart.put(cartItemId, item);
+            shoppingCart.setItems(cart);
         }
-        shoppingCart.setItems(cart);
+
         return shoppingCart;
     }
 
     // add additional methods here
 
     public ShoppingCart create(int userId, int productId){
+
         ShoppingCart shoppingCart = getByUserId(userId);
         Product product = this.productService.getById(productId);
 
@@ -60,4 +63,22 @@ public class ShoppingCartService
         return shoppingCart;
     }
 
+    public ShoppingCart update(int userId, int productId, int quantity){
+        CartItem exist = this.shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        if (exist == null){
+            return null;
+        }
+
+        if (quantity <= 0){
+            shoppingCartRepository.delete(exist);
+        }
+
+        if (quantity > 0){
+            exist.setQuantity(quantity);
+            shoppingCartRepository.save(exist);
+        }
+
+        return getByUserId(userId);
+    }
 }

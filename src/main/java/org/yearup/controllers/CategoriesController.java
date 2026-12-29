@@ -80,8 +80,6 @@ public class CategoriesController
     public Category updateCategory(@PathVariable("categoryId") int id, @RequestBody Category category)
     {
         // update the category by id and return the updated category (200 OK)
-        getById(id);
-
         if (category.getName() == null || category.getDescription() == null){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
