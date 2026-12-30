@@ -22,8 +22,8 @@ public class ProfileService
         return profileRepository.save(profile);
     }
 
-    public Optional<Profile> getByUserId(int userId) {
-        return this.profileRepository.findById(userId);
+    public Profile getByUserId(int userId) {
+        return this.profileRepository.findById(userId).orElse(null);
     }
 
     public Profile updateProfile(Profile newProfile, int userId) {

@@ -29,17 +29,14 @@ public class ProfileController {
         this.userService = userService;
     }
 
+    //TODO: ask Dave why it's giving me optional
     @GetMapping
-    public ResponseEntity<Optional<Profile>> getProfile(Principal principal)
+    public ResponseEntity<Profile> getProfile(Principal principal)
     {
-        // get the currently logged-in username
-        String userName = principal.getName();
-        // find database user by username
-        User user = userService.getByUserName(userName);
-        int userId = user.getId();
+        int userId = userService.getIdByUsername(principal.getName());
 
         // get the user's info from their profile
-        Optional<Profile> profile;
+        Profile profile;
         try {
             profile = this.profileService.getByUserId(userId);
         } catch (EntityNotFoundException e){
