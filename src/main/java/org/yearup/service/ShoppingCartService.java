@@ -34,12 +34,15 @@ public class ShoppingCartService
         for (CartItem row : cartItems) {
             int productId = row.getProductId();
 
+            // get the product details by the product ID.
             Product product = this.productService.getById(productId);
 
+            // create the ShoppingCartItem and store the product and the quantity
             ShoppingCartItem item = new ShoppingCartItem();
             item.setProduct(product);
             item.setQuantity(row.getQuantity());
 
+            // put the product in the cart map and use the product ID as the key
             cart.put(productId, item);
             shoppingCart.setItems(cart);
         }
@@ -52,6 +55,7 @@ public class ShoppingCartService
     public ShoppingCart addItemsBy(int userId, int productId){
         CartItem exist = this.shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
+        // if the product does not exist in the cart then add one.
         if (exist == null) {
             CartItem item = new CartItem();
             item.setUserId(userId);
@@ -61,6 +65,7 @@ public class ShoppingCartService
             this.shoppingCartRepository.save(item);
         }
 
+        // if it does exist in the cart the take the quantity and add 1 more.
         if (exist != null){
             exist.setQuantity(exist.getQuantity() + 1);
             this.shoppingCartRepository.save(exist);
@@ -72,14 +77,12 @@ public class ShoppingCartService
     public ShoppingCart updateItemsBy(int userId, int productId, int quantity){
         CartItem exist = this.shoppingCartRepository.findByUserIdAndProductId(userId, productId);
 
-        if (exist == null){
-            return null;
-        }
-
+        // remove the item if quantity is 0 or less
         if (quantity <= 0){
             shoppingCartRepository.delete(exist);
         }
 
+        // add the new quantity if it's greater than 0
         if (quantity > 0){
             exist.setQuantity(quantity);
             shoppingCartRepository.save(exist);
@@ -89,6 +92,7 @@ public class ShoppingCartService
     }
 
     public ShoppingCart deleteItemsBy(int userId) {
+        // gets all the items in the user's cart and deletes it all
         List<CartItem> cartItems = this.shoppingCartRepository.findByUserId(userId);
 
         this.shoppingCartRepository.deleteAll(cartItems);

@@ -49,6 +49,7 @@ public class ShoppingCartController
     @PostMapping("/products/{productId}")
     // return the updated cart with status 201 Created
     public ResponseEntity<ShoppingCart> addShoppingCartItems(Principal principal, @PathVariable int productId){
+        // get the logged-in user's id so they can add items to their own cart
         int userId = userService.getIdByUsername(principal.getName());
         ShoppingCart addShoppingCart = this.shoppingCartService.addItemsBy(userId, productId);
         return ResponseEntity.status(HttpStatus.CREATED).body(addShoppingCart);
@@ -61,10 +62,12 @@ public class ShoppingCartController
     public ResponseEntity<ShoppingCart> updateShoppingCartItem(Principal principal, @PathVariable int productId, @RequestBody ShoppingCartItem item){
         int userId = userService.getIdByUsername(principal.getName());
 
+        // gets the user item from their cart and adjust the quantity of the product
         ShoppingCart savedCart;
         try {
             savedCart = this.shoppingCartService.updateItemsBy(userId, productId, item.getQuantity());
         } catch (EntityNotFoundException e){
+            // return 404 if the item is not in the cart
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return ResponseEntity.status(HttpStatus.OK).body(savedCart);
@@ -75,6 +78,8 @@ public class ShoppingCartController
     @DeleteMapping
     public ResponseEntity<ShoppingCart> deleteShoppingCartItems (Principal principal){
         int userId = userService.getIdByUsername(principal.getName());
+
+        // deletes all of the user's items from the cart
         ShoppingCart deletedCart = this.shoppingCartService.deleteItemsBy(userId);
         return ResponseEntity.status(HttpStatus.OK).body(deletedCart);
     }
