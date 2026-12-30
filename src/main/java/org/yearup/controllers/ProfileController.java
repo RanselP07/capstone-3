@@ -15,7 +15,9 @@ import java.util.Optional;
 
 
 @RestController
+// add the annotation to make this controller the endpoint for the following url - http://localhost:8080/profile
 @RequestMapping("/profile")
+// only logged-in users should have access to these actions
 @PreAuthorize("hasRole('USER')")
 public class ProfileController {
 
@@ -36,6 +38,7 @@ public class ProfileController {
         User user = userService.getByUserName(userName);
         int userId = user.getId();
 
+        // get the user's info from their profile
         Optional<Profile> profile;
         try {
             profile = this.profileService.getByUserId(userId);
@@ -50,6 +53,7 @@ public class ProfileController {
     public ResponseEntity<Profile> updateProfile(Principal principal, @RequestBody Profile newProfile){
         int userId = userService.getIdByUsername(principal.getName());
 
+        // gets the user profile and adjust the profile info
         Profile savedProfile;
         try {
             savedProfile = this.profileService.updateProfile(newProfile, userId);
