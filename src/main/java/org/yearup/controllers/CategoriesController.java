@@ -47,6 +47,7 @@ public class CategoriesController
         // get the category by id
         Category categoryById = this.categoryService.getById(id);
 
+        // if category id does not exist
         if (categoryById == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found with id: " + id);
         }
@@ -58,7 +59,6 @@ public class CategoriesController
     @GetMapping("/{categoryId}/products")
     public List<Product> getProductsById(@PathVariable int categoryId)
     {
-        getById(categoryId);
         return this.productService.listByCategoryId(categoryId);
     }
 
@@ -79,11 +79,12 @@ public class CategoriesController
     @PreAuthorize("hasRole('ADMIN')")
     public Category updateCategory(@PathVariable("categoryId") int id, @RequestBody Category category)
     {
-        // update the category by id and return the updated category (200 OK)
+        // category name and description can't be empty of it will through a 'BAD_REQUEST'
         if (category.getName() == null || category.getDescription() == null){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
 
+        // update the category by id and return the updated category (200 OK)
         Category savedCategory;
         try {
             savedCategory = this.categoryService.update(id, category);

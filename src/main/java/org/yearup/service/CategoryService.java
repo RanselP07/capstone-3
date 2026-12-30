@@ -55,12 +55,8 @@ public class CategoryService
     public void delete(int categoryId)
     {
         // delete category
-        Category category = this.categoryRepository.findById(categoryId)
+        this.categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new RuntimeException("Category not found with id: " + categoryId));
-
-        if (category == null){
-            throw new EntityNotFoundException();
-        }
 
         this.categoryRepository.deleteById(categoryId);
     }
