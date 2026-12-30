@@ -47,7 +47,16 @@ public class ProfileController {
     }
 
     @PutMapping
-    public Profile updateProfile(@RequestBody Profile profile){
-        return this.profileService.create(profile);
+    public ResponseEntity<Profile> updateProfile(Principal principal, @RequestBody Profile newProfile){
+        int userId = userService.getIdByUsername(principal.getName());
+
+        Profile savedProfile;
+        try {
+            savedProfile = this.profileService.updateProfile(newProfile, userId);
+        } catch (EntityNotFoundException e){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(savedProfile);
     }
 }
