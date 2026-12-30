@@ -88,4 +88,11 @@ public class ShoppingCartService
         return getByUserId(userId);
     }
 
+    public ShoppingCart deleteItemsBy(int userId) {
+        List<CartItem> cartItems = this.shoppingCartRepository.findByUserId(userId);
+
+        this.shoppingCartRepository.deleteAll(cartItems);
+
+        return getByUserId(userId);
+    }
 }
