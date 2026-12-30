@@ -6,12 +6,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.yearup.models.Profile;
-import org.yearup.models.User;
 import org.yearup.service.ProfileService;
 import org.yearup.service.UserService;
 
 import java.security.Principal;
-import java.util.Optional;
 
 
 @RestController
