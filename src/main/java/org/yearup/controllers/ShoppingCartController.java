@@ -48,9 +48,9 @@ public class ShoppingCartController
     // https://localhost:8080/cart/products/15  (15 is the productId to be added)
     @PostMapping("/products/{productId}")
     // return the updated cart with status 201 Created
-    public ResponseEntity<ShoppingCart> addProductToCart(Principal principal, @PathVariable int productId){
+    public ResponseEntity<ShoppingCart> addShoppingCartItems(Principal principal, @PathVariable int productId){
         int userId = userService.getIdByUsername(principal.getName());
-        ShoppingCart addShoppingCart = this.shoppingCartService.create(userId, productId);
+        ShoppingCart addShoppingCart = this.shoppingCartService.addItemsBy(userId, productId);
         return ResponseEntity.status(HttpStatus.CREATED).body(addShoppingCart);
     }
 
@@ -63,7 +63,7 @@ public class ShoppingCartController
 
         ShoppingCart savedCart;
         try {
-            savedCart = this.shoppingCartService.update(userId, productId, item.getQuantity());
+            savedCart = this.shoppingCartService.updateItemsBy(userId, productId, item.getQuantity());
         } catch (EntityNotFoundException e){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -72,5 +72,9 @@ public class ShoppingCartController
 
     // add a DELETE method to clear all products from the current users cart
     // https://localhost:8080/cart  - return the (now empty) cart so the front end can refresh it (200 OK)
+    @DeleteMapping
+    public void deleteShoppingCartItems (Principal principal){
+
+    }
 
 }
