@@ -35,6 +35,7 @@ public class OrderController {
         Order savedOrder = null;
         try {
             savedOrder = orderService.checkout(userId);
+            this.orderService.orderLine(userId);
         } catch (EntityNotFoundException e) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }

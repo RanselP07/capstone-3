@@ -58,4 +58,21 @@ public class OrderService {
 
         return this.orderRepository.save(order);
     }
+
+    public void orderLine(int userId) {
+        ShoppingCart cart = this.shoppingCartService.getByUserId(userId);
+        Order order = checkout(userId);
+        for (ShoppingCartItem item : cart.getItems().values()){
+            OrderLineItem orderLineItem = new OrderLineItem();
+            orderLineItem.setOrderId(order.getOrderId());
+            orderLineItem.setProductId(item.getProductId());
+            orderLineItem.setSalesPrice(item.getLineTotal());
+            orderLineItem.setQuantity(item.getQuantity());
+            orderLineItem.setDiscount(item.getDiscountPercent());
+
+            this.orderLineItemRepository.save(orderLineItem);
+        }
+
+        this.shoppingCartService.deleteItemsBy(userId);
+    }
 }
