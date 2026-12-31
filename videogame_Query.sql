@@ -1,1 +1,1 @@
-SELECT * FROM categories WHERE category_id = 4
+SELECT name FROM products
