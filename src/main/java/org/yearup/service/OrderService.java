@@ -29,12 +29,13 @@ public class OrderService {
 
     public Order checkout(int userId) {
 
-        // get the user's cart and throw a BAD_REQUEST if its empty.
+        // get the user's cart and throw a BAD_REQUEST if its empty or if cart does not exist.
         ShoppingCart cart = this.shoppingCartService.getByUserId(userId);
         if (cart == null || cart.getItems().isEmpty()){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cart is empty");
         }
 
+        // charge $5.99 shipping for orders under $50, else it's FREE!!
         BigDecimal subtotal = cart.getTotal();
         BigDecimal threshold = new BigDecimal("50");
         BigDecimal shippingCost;
@@ -45,6 +46,7 @@ public class OrderService {
             shippingCost = BigDecimal.ZERO;
         }
 
+        // collecting the info to store it in a new order (mainly from profile)
         Profile profile = this.profileService.getByUserId(userId);
 
         Order order = new Order();
@@ -60,6 +62,7 @@ public class OrderService {
     }
 
     public void orderLine(int userId) {
+        // Grab each cart item, create the order line item, save each line item, then clear the cart.
         ShoppingCart cart = this.shoppingCartService.getByUserId(userId);
         Order order = checkout(userId);
         for (ShoppingCartItem item : cart.getItems().values()){
