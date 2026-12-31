@@ -32,7 +32,7 @@ public class Order {
     private String zip = "";
 
     @Column(name = "shipping_amount")
-    private BigDecimal ShippingAmount;
+    private BigDecimal shippingAmount;
 
     public int getOrderId() {
         return orderId;
@@ -91,10 +91,10 @@ public class Order {
     }
 
     public BigDecimal getShippingAmount() {
-        return ShippingAmount;
+        return shippingAmount;
     }
 
     public void setShippingAmount(BigDecimal shippingAmount) {
-        ShippingAmount = shippingAmount;
+        this.shippingAmount = shippingAmount;
     }
 }
