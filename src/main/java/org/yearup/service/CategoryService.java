@@ -35,6 +35,7 @@ public class CategoryService
         return categoryRepository.save(category);
     }
 
+
     public Category update(int categoryId, Category category)
     {
         // update category and return the updated category
@@ -52,12 +53,14 @@ public class CategoryService
         return this.categoryRepository.save(oldCategory);
     }
 
-    public void delete(int categoryId)
-    {
-        // delete category
-        this.categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + categoryId));
 
-        this.categoryRepository.deleteById(categoryId);
+    public void deleteCategoryById(int categoryId) {
+        Category category = this.categoryRepository.findById(categoryId).orElse(null);
+
+        if(category == null){
+            throw new EntityNotFoundException();
+        }
+
+        this.categoryRepository.delete(category);
     }
 }

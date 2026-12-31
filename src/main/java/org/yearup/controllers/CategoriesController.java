@@ -17,7 +17,7 @@ import java.util.List;
 // add the annotations to make this a REST controller
 @RestController
 // add the annotation to make this controller the endpoint for the following url - http://localhost:8080/categories
-@RequestMapping("categories")
+@RequestMapping("/categories")
 // add annotation to allow cross site origin requests
 @CrossOrigin
 public class CategoriesController
@@ -100,13 +100,13 @@ public class CategoriesController
     @DeleteMapping("/{categoryId}")
     // add annotation to ensure that only an ADMIN can call this function
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteCategory(@PathVariable("categoryId") int id)
+    public ResponseEntity<Void> deleteCategory(@PathVariable int categoryId)
     {
         // delete the category by id and return status 204 No Content
         try {
-            this.categoryService.delete(id);
+            this.categoryService.deleteCategoryById(categoryId);
         } catch (EntityNotFoundException e){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
